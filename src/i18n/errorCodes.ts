@@ -43,6 +43,16 @@ export const ErrorCode = {
   backupImageManifestMismatch: "backupImageManifestMismatch",
   platformSaveFailed: "platformSaveFailed",
   platformNameRequired: "platformNameRequired",
+  cloudCancelled: "cloudCancelled",
+  cloudPopupBlocked: "cloudPopupBlocked",
+  cloudLoginFailed: "cloudLoginFailed",
+  cloudScopeMissing: "cloudScopeMissing",
+  cloudWrongAccount: "cloudWrongAccount",
+  cloudExpired: "cloudExpired",
+  cloudOffline: "cloudOffline",
+  cloudQuota: "cloudQuota",
+  cloudFailed: "cloudFailed",
+  cloudTooLarge: "cloudTooLarge",
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];

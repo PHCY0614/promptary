@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { Collection, Attempt, CoverSource, ImageRef } from "./types";
 import { clearArchive, getCanonicalBlob, loadArchive, saveArchive, seedStarterArchive, stageCanonicalImage, storageErrorMessage } from "./archiveStorage";
-import { createBackup, mergeBackup, type BackupBundle } from "./backup";
+import { assertRestorable, createBackup, mergeBackup, type BackupBundle } from "./backup";
 import { ErrorCode } from "./i18n/errorCodes";
 import { clearCustomPlatforms, normalizeCustomPlatforms, readCustomPlatforms, writeCustomPlatforms } from "./platformStorage";
 import { requestPersistentStorageOnce } from "./storagePersistence";
@@ -245,6 +245,15 @@ export function useStore() {
     }
   }, [collections]);
 
+  // 等前面的寫入完成再打包；錯誤交給雲端備份視窗顯示。
+  const createCloudBackup = useCallback(async () => {
+    await queue.current;
+    const current = latest.current;
+    const zip = await createBackup(current, readCustomPlatforms());
+    await assertRestorable(zip);
+    return { zip, count: current.length };
+  }, []);
+
   const clearData = useCallback(() => {
     const task = queue.current.then(async () => {
       try {
@@ -281,6 +290,7 @@ export function useStore() {
     deleteAttempt,
     setCover,
     exportData,
+    createCloudBackup,
     importData,
     clearData,
   };
