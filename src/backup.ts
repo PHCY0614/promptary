@@ -180,6 +180,13 @@ export async function createBackup(collections: Collection[], customPlatforms: s
   return new Blob([zipSync(files, { level: 0 })], { type: "application/zip" });
 }
 
+/** 上傳前確認這份備份符合匯入限制，避免存了一份無法還原的檔案。 */
+export async function assertRestorable(zip: Blob) {
+  if (zip.size > MAX_ZIP_BYTES) fail(ErrorCode.cloudTooLarge);
+  const bytes = new Uint8Array(await zip.arrayBuffer());
+  try { inspectZip(bytes); } catch { fail(ErrorCode.cloudTooLarge); }
+}
+
 export async function parseBackup(file: File): Promise<BackupBundle> {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const checkedEntries = inspectZip(bytes);

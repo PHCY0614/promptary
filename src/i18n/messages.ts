@@ -180,6 +180,20 @@ export type Messages = {
   confirmImport: string;
   processing: string;
   importComplete: (added: number, updated: number, kept: number) => string;
+  cloudBackup: string;
+  cloudHelp: string;
+  cloudPrivacy: string;
+  cloudConnect: string;
+  cloudDisconnect: string;
+  cloudBackupNow: string;
+  cloudRestore: string;
+  cloudFileInfo: (time: string, collections: number) => string;
+  cloudOverwriteWarning: (collections: number) => string;
+  cloudRestoreFirst: string;
+  cloudOverwrite: string;
+  cloudConfirmRestore: string;
+  cloudBackupDone: (collections: number) => string;
+  cloudEmpty: string;
   clearData: string;
   clearDataHelp: string;
   clearing: string;
@@ -197,6 +211,8 @@ export type Messages = {
   aboutSteps: string[];
   aboutReminderTitle: string;
   aboutReminder: string[];
+  aboutCloudTitle: string;
+  aboutCloud: string[];
   aboutWhyTitle: string;
   aboutWhy: string[];
   aboutMeTitle: string;
@@ -230,13 +246,20 @@ const zhTW: Messages = {
     "用搜尋和標籤找到收藏，一鍵複製咒語到生圖平台。",
     "生成後回到 Promptary，「新增嘗試」記錄成果圖、平台、模型、評分與心得。",
     "選兩張圖並排比較，看不同嘗試的效果，並比對各自的咒語。",
-    "定期到「管理 → 匯出」備份，避免資料遺失，換裝置時也能匯入還原。",
+    "定期到「管理」匯出 ZIP，或用「雲端備份」存到自己的 Google 雲端硬碟，避免資料遺失，換裝置時也能還原。",
   ],
   aboutReminderTitle: "使用前的小提醒",
   aboutReminder: [
-    "Promptary 目前以本機儲存，沒有帳號跟雲端同步功能。",
+    "Promptary 以本機儲存，不需要帳號，也不會自動同步。",
     "你的收藏只會存在目前使用的瀏覽器和裝置裡。換裝置、換瀏覽器或清除瀏覽器資料時，收藏不會自動跟著過去，也可能被清除，因此建議定期備份。",
     "另外，不建議使用無痕或私密瀏覽模式，關閉視窗後資料可能會一起掰掰。",
+  ],
+  aboutCloudTitle: "雲端備份與隱私",
+  aboutCloud: [
+    "雲端備份是選用功能，不連結 Google 也可以正常使用 Promptary。",
+    "備份會從你的瀏覽器直接存到你自己的 Google 雲端硬碟，不會經過我這邊。我看不到你的收藏，也不會知道你用哪個帳號 (๑•̀ㅂ•́)و✧",
+    "Promptary 只能存取自己建立的備份檔，看不到你硬碟裡的其他東西。只有按下按鈕才會備份或還原，不會在背景偷偷上傳。",
+    "備份檔沒有加密，分享雲端硬碟檔案時記得留意。不想用了，可以按「中斷連結」，再到雲端硬碟刪除 promptary-backup.zip。",
   ],
   aboutWhyTitle: "為什麼做這個？",
   aboutWhy: [
@@ -426,6 +449,20 @@ const zhTW: Messages = {
   confirmImport: "確認匯入",
   processing: "處理中……",
   importComplete: (added, updated, kept) => `匯入完成：新增 ${added}　更新 ${updated}　保留 ${kept}`,
+  cloudBackup: "雲端備份",
+  cloudHelp: "備份存在你自己的 Google 雲端硬碟，只有按下按鈕才會上傳。Promptary 不會收集你的帳號或收藏內容。",
+  cloudPrivacy: "隱私權說明",
+  cloudConnect: "連結 Google 雲端硬碟",
+  cloudDisconnect: "中斷連結",
+  cloudBackupNow: "備份到雲端硬碟",
+  cloudRestore: "從雲端硬碟還原",
+  cloudFileInfo: (time, collections) => `雲端備份：${time}，共 ${collections} 筆收藏`,
+  cloudOverwriteWarning: (collections) => `這台裝置有 ${collections} 筆收藏，繼續備份會取代雲端那份。建議先還原，合併後再備份。`,
+  cloudRestoreFirst: "先還原",
+  cloudOverwrite: "取代雲端備份",
+  cloudConfirmRestore: "確認還原",
+  cloudBackupDone: (collections) => `備份完成，共 ${collections} 筆收藏。`,
+  cloudEmpty: "你的雲端硬碟裡還沒有 Promptary 備份。",
   clearData: "清除本機資料",
   clearDataHelp: "永久刪除這個瀏覽器中的所有 Promptary 資料。",
   clearing: "清除中……",
@@ -484,6 +521,16 @@ const zhTW: Messages = {
     backupImageManifestMismatch: "備份圖片與 manifest 記錄不一致，原有收藏未變更。",
     platformSaveFailed: "無法儲存平台選單，請確認瀏覽器允許儲存後重試。已填內容仍保留。",
     platformNameRequired: "請輸入平台名稱。",
+    cloudCancelled: "已取消 Google 授權。",
+    cloudPopupBlocked: "瀏覽器擋下了 Google 視窗，請允許彈出視窗後重試。",
+    cloudLoginFailed: "Google 授權失敗，請稍後重試。",
+    cloudScopeMissing: "需要勾選 Google 雲端硬碟權限才能備份，請再試一次。",
+    cloudWrongAccount: "選到了不同的 Google 帳號。請選擇目前連結的帳號，或先中斷連結。",
+    cloudExpired: "Google 授權已過期，請再按一次。",
+    cloudOffline: "連不上 Google，請檢查網路或阻擋廣告的擴充功能，再重新開啟這個視窗。",
+    cloudQuota: "你的 Google 雲端硬碟空間不足。",
+    cloudFailed: "Google 雲端硬碟發生錯誤，請稍後重試。",
+    cloudTooLarge: "收藏超過單份備份上限（100 MiB），無法備份到雲端。雲端上的備份沒有變更。",
   },
 };
 
@@ -510,13 +557,20 @@ const en: Messages = {
     "Use search and tags to find a collection, then copy the prompt straight into your image generator.",
     "After generating, come back to Promptary and add \"New Attempt\" to record the result images, platform, model, rating, and notes.",
     "Pick two images to compare side by side, see how the results differ, and compare the prompts used for each.",
-    "Back up regularly via \"Manage → Export\" to avoid losing your data. You can also import a backup when moving to another device.",
+    "Back up regularly from \"Manage\": export a ZIP, or use \"Cloud backup\" to save to your own Google Drive. You can restore either one on another device.",
   ],
   aboutReminderTitle: "A few notes before you start",
   aboutReminder: [
-    "Promptary currently stores everything locally. There are no accounts or cloud sync.",    
+    "Promptary stores everything locally. It needs no account, and nothing syncs automatically.",
     "Your collection only exists in the browser and device you are using. Switching devices or browsers, or clearing your browser data, may leave your collection behind or remove it, so regular backups are recommended.",
     "Incognito or private browsing is also not recommended. Your data may disappear when you close the window.",
+  ],
+  aboutCloudTitle: "Cloud backup and privacy",
+  aboutCloud: [
+    "Cloud backup is optional. Promptary works fine without connecting Google.",
+    "Backups go straight from your browser to your own Google Drive, never through me. I can’t see your collections or which account you use (๑•̀ㅂ•́)و✧",
+    "Promptary can only access the backup file it created, not anything else in your Drive. It backs up or restores only when you press the button, never in the background.",
+    "The backup file isn’t encrypted, so be careful when sharing files from your Drive. To stop using it, press “Disconnect”, then delete promptary-backup.zip from your Drive.",
   ],
   aboutWhyTitle: "Why did I make this?",
   aboutWhy: [
@@ -707,6 +761,20 @@ const en: Messages = {
   confirmImport: "Import",
   processing: "Working…",
   importComplete: (added, updated, kept) => `Imported: ${added} added · ${updated} updated · ${kept} kept`,
+  cloudBackup: "Cloud backup",
+  cloudHelp: "Backups are saved to your own Google Drive, only when you press the button. Promptary does not collect your account or your collections.",
+  cloudPrivacy: "Privacy",
+  cloudConnect: "Connect Google Drive",
+  cloudDisconnect: "Disconnect",
+  cloudBackupNow: "Back up to Drive",
+  cloudRestore: "Restore from Drive",
+  cloudFileInfo: (time, collections) => `Drive backup: ${time}, collections: ${collections}`,
+  cloudOverwriteWarning: (collections) => `Collections on this device: ${collections}. Backing up now replaces the Drive copy. We suggest restoring first to merge them, then backing up.`,
+  cloudRestoreFirst: "Restore first",
+  cloudOverwrite: "Replace Drive backup",
+  cloudConfirmRestore: "Restore",
+  cloudBackupDone: (collections) => `Backup complete. Collections saved: ${collections}.`,
+  cloudEmpty: "There’s no Promptary backup in your Google Drive yet.",
   clearData: "Clear local data",
   clearDataHelp: "Permanently delete all Promptary data in this browser.",
   clearing: "Clearing…",
@@ -765,6 +833,16 @@ const en: Messages = {
     backupImageManifestMismatch: "Backup image doesn’t match the manifest. Existing collections are unchanged.",
     platformSaveFailed: "Couldn’t save the platform menu. Allow storage and retry. Other fields are kept.",
     platformNameRequired: "Enter a platform name.",
+    cloudCancelled: "Google authorization was cancelled.",
+    cloudPopupBlocked: "Your browser blocked the Google window. Allow pop-ups and retry.",
+    cloudLoginFailed: "Google authorization failed. Try again later.",
+    cloudScopeMissing: "Backups need the Google Drive permission. Retry and tick its checkbox.",
+    cloudWrongAccount: "That’s a different Google account. Choose the connected account, or disconnect first.",
+    cloudExpired: "Google access expired. Press the button again.",
+    cloudOffline: "Couldn’t reach Google. Check your connection or ad blocker, then reopen this window.",
+    cloudQuota: "Your Google Drive is out of space.",
+    cloudFailed: "Google Drive returned an error. Try again later.",
+    cloudTooLarge: "Your library exceeds the 100 MiB backup limit, so it can’t be backed up to Drive. The existing Drive backup is unchanged.",
   },
 };
 

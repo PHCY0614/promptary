@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
+import CloudBackup from "./CloudBackup";
+import { cloudEnabled } from "./cloud/config";
 import type { Store } from "./store";
 import { MAX_ZIP_BYTES, mergeBackup, parseBackup, type BackupBundle } from "./backup";
 import { ErrorCode, translateError, useLocale } from "./i18n";
 import { formatStorageUsage, readLocalStorageStatus, type LocalStorageStatus } from "./storagePersistence";
 
-type Dialog = "import" | "clear" | "storage" | null;
+type Dialog = "import" | "cloud" | "clear" | "storage" | null;
 
 export default function ImportBackup({
   store,
@@ -68,7 +70,7 @@ export default function ImportBackup({
     if (event.key === "Escape") { closeDialog(); return; }
     if (event.key !== "Tab") return;
     const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
-      "button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex='-1'])"
+      "button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex='-1'])"
     );
     if (!focusable?.length) return;
     const first = focusable[0];
@@ -131,13 +133,14 @@ export default function ImportBackup({
       {menuOpen && <div className="absolute right-0 top-full mt-1 min-w-full rounded-lg border border-border bg-surface p-1 shadow-xl">
         <button type="button" onClick={() => { setMenuOpen(false); void store.exportData(); }} className="w-full whitespace-nowrap text-left px-1.5 py-2 text-xs text-text hover:bg-border rounded">{t.exportAction}</button>
         <button type="button" onClick={() => openDialog("import")} className="w-full whitespace-nowrap text-left px-1.5 py-2 text-xs text-text hover:bg-border rounded">{t.importAction}</button>
+        {cloudEnabled && <button type="button" onClick={() => openDialog("cloud")} className="w-full whitespace-nowrap text-left px-1.5 py-2 text-xs text-text hover:bg-border rounded">{t.cloudBackup}</button>}
         <button type="button" onClick={() => openDialog("clear")} className="w-full whitespace-nowrap text-left px-1.5 py-2 text-xs text-danger-muted hover:bg-border rounded">{t.clearAction}</button>
         <button type="button" onClick={() => openDialog("storage")} className="w-full whitespace-nowrap text-left px-1.5 py-2 text-xs text-text hover:bg-border rounded">{t.storageAction}</button>
       </div>}
     </div>
 
     {dialog && createPortal(<div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onKeyDown={handleDialogKeyDown}>
-      <section ref={dialogRef} role="dialog" aria-modal="true" aria-label={dialog === "import" ? t.importBackup : dialog === "clear" ? t.clearData : t.localData} className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl bg-surface border border-border p-5 text-sm text-text">
+      <section ref={dialogRef} role="dialog" aria-modal="true" aria-label={dialog === "import" ? t.importBackup : dialog === "cloud" ? t.cloudBackup : dialog === "clear" ? t.clearData : t.localData} className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl bg-surface border border-border p-5 text-sm text-text">
         {dialog === "import" && <>
           <h2 className="mb-3 text-sm font-bold">{t.importBackup}</h2>
           <p className="text-xs text-text-muted mb-3">{t.importHelp}</p>
@@ -153,6 +156,8 @@ export default function ImportBackup({
             {pending && <button disabled={busy} onClick={() => void submitImport()} className="text-xs bg-accent text-on-accent-strong rounded px-3 py-2 disabled:opacity-50">{busy ? t.processing : t.confirmImport}</button>}
           </div>
         </>}
+
+        {dialog === "cloud" && <CloudBackup store={store} lock={lock} onClose={closeDialog} />}
 
         {dialog === "clear" && <>
           <h2 className="mb-3 text-sm font-bold">{t.clearData}</h2>
