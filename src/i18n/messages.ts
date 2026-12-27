@@ -13,6 +13,7 @@ export type Messages = {
   themeLight: string;
   themeDark: string;
   themeHint: string;
+  cloudBackupHint: string;
   searchPlaceholder: string;
   sortNewest: string;
   sortUpdated: string;
@@ -237,6 +238,7 @@ const zhTW: Messages = {
   themeLight: "淺色",
   themeDark: "深色",
   themeHint: "🪄 新增：淺色模式",
+  cloudBackupHint: "☁️ 新增：雲端備份",
   about: "關於",
   aboutIntro: [
     "Promptary 是用來收藏 AI 生圖咒語、來源網址和嘗試紀錄的小工具，方便集中整理與比較。",
@@ -548,6 +550,7 @@ const en: Messages = {
   themeLight: "Light",
   themeDark: "Dark",
   themeHint: "🪄 New: Light mode",
+  cloudBackupHint: "☁️ New: Cloud backup",
   about: "About",
   aboutIntro: [
     "Promptary is a small tool for collecting AI image prompts, source links, and attempt records, so you can keep everything in one place and easily find or compare it later.",
