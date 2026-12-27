@@ -1,17 +1,15 @@
 /**
- * Google 登入與雲端硬碟授權。
- * Firebase 只用來登記帳號，沒有任何資料庫；收藏內容不會經過這裡。
+ * 使用者自己的 Google 雲端硬碟授權。
+ * 沒有會員系統、後端或資料庫；連結的信箱只記在這台裝置，用來顯示與避免選錯帳號。
  */
 import { ErrorCode, fail } from "../i18n/errorCodes";
-import { cloudConfig } from "./config";
+import { GOOGLE_CLIENT_ID } from "./config";
 
 /** 只能存取 Promptary 自己建立的檔案，看不到硬碟裡的其他內容。 */
 export const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
-// 刻意不要求 profile，Firebase 就不會拿到姓名與頭像。
-const SCOPES = `openid email ${DRIVE_SCOPE}`;
 const ACCOUNT_KEY = "promptary_cloud_account";
 
-export interface CloudAccount { sub: string; email: string }
+export interface CloudAccount { id: string; email: string }
 
 interface TokenResponse { access_token?: string; expires_in?: number | string; scope?: string; error?: string }
 interface TokenClient { requestAccessToken(): void }
@@ -30,7 +28,7 @@ function googleOAuth(): GoogleOAuth | undefined {
   return (globalThis as { google?: { accounts?: { oauth2?: GoogleOAuth } } }).google?.accounts?.oauth2;
 }
 
-// ── 登入程式：開啟雲端備份視窗時才載入，不使用雲端的人不會連到 Google 登入 ──
+// ── Google 授權程式：開啟雲端備份視窗時才載入 ──
 let loading: Promise<void> | null = null;
 export function loadGoogle(): Promise<void> {
   if (googleOAuth()) return Promise.resolve();
@@ -57,11 +55,11 @@ export function dropToken() { pass = null; }
 export function readAccount(): CloudAccount | null {
   try {
     const value = JSON.parse(localStorage.getItem(ACCOUNT_KEY) ?? "null");
-    return typeof value?.sub === "string" && typeof value?.email === "string" ? { sub: value.sub, email: value.email } : null;
+    return typeof value?.id === "string" && typeof value?.email === "string" ? { id: value.id, email: value.email } : null;
   } catch { return null; }
 }
 
-export function signOut() {
+export function disconnect() {
   dropToken();
   try { localStorage.removeItem(ACCOUNT_KEY); } catch { /* 瀏覽器不允許儲存 */ }
 }
@@ -71,8 +69,8 @@ function requestToken(hint?: string): Promise<{ token: string; until: number }> 
     const oauth = googleOAuth();
     if (!oauth) { reject(new Error(ErrorCode.cloudOffline)); return; }
     oauth.initTokenClient({
-      client_id: cloudConfig.clientId,
-      scope: SCOPES,
+      client_id: GOOGLE_CLIENT_ID,
+      scope: DRIVE_SCOPE,
       include_granted_scopes: false,
       login_hint: hint,
       callback: (response) => {
@@ -94,43 +92,27 @@ function requestToken(hint?: string): Promise<{ token: string; until: number }> 
   });
 }
 
-async function request(url: string, init: RequestInit): Promise<Response> {
-  try { return await fetch(url, init); } catch { return fail(ErrorCode.cloudOffline); }
-}
-
 async function whoIs(token: string): Promise<CloudAccount> {
-  const response = await request("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: `Bearer ${token}` } });
-  const user = await response.json().catch(() => null);
-  if (!response.ok || typeof user?.sub !== "string" || typeof user?.email !== "string") return fail(ErrorCode.cloudLoginFailed);
-  return { sub: user.sub, email: user.email };
-}
-
-/** 在 Firebase 登記帳號。只送出登入憑證；回傳的 Firebase 工作階段用不到，不保存。 */
-async function register(token: string) {
-  const response = await request(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${encodeURIComponent(cloudConfig.apiKey)}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      postBody: new URLSearchParams({ access_token: token, providerId: "google.com" }).toString(),
-      requestUri: "http://localhost",
-      returnSecureToken: true,
-    }),
-  });
-  if (!response.ok) fail(ErrorCode.cloudLoginFailed);
+  let response: Response;
+  try {
+    response = await fetch("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress,permissionId)", { headers: { Authorization: `Bearer ${token}` } });
+  } catch { return fail(ErrorCode.cloudOffline); }
+  const user = (await response.json().catch(() => null))?.user;
+  if (!response.ok || typeof user?.permissionId !== "string" || typeof user?.emailAddress !== "string") return fail(ErrorCode.cloudLoginFailed);
+  return { id: user.permissionId, email: user.emailAddress };
 }
 
 /**
- * 取得通行證；第一次使用等同登入。必須直接由點擊觸發，否則瀏覽器會擋下 Google 視窗。
- * 已登入時選到別的帳號會被拒絕，避免把收藏傳到別人的硬碟。
+ * 取得通行證。必須直接由點擊觸發，否則瀏覽器會擋下 Google 視窗。
+ * 已連結時選到別的帳號會被拒絕，避免把收藏傳到別人的硬碟。
  */
 export async function connect(): Promise<CloudAccount> {
   const known = readAccount();
   if (known && accessToken()) return known;
   const granted = await requestToken(known?.email);
   const account = await whoIs(granted.token);
-  if (known && known.sub !== account.sub) return fail(ErrorCode.cloudWrongAccount);
+  if (known && known.id !== account.id) return fail(ErrorCode.cloudWrongAccount);
   if (!known) {
-    await register(granted.token);
     try { localStorage.setItem(ACCOUNT_KEY, JSON.stringify(account)); } catch { return fail(ErrorCode.storagePermission); }
   }
   pass = granted;

@@ -1,4 +1,4 @@
-/** 雲端備份：登入只要求必要權限、檔案存取與覆蓋前確認。Google 全部是假的，不連網。 */
+/** 雲端備份：只要求 drive.file 權限、檔案存取與覆蓋前確認。Google 全部是假的，不連網。 */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
@@ -23,41 +23,41 @@ const load = (path, modules = {}) => {
   return exports;
 };
 const errors = load('src/i18n/errorCodes.ts');
-const account = load('src/cloud/account.ts', { '../i18n/errorCodes': errors, './config': { cloudConfig: { apiKey: 'KEY', clientId: 'CLIENT' } } });
+const account = load('src/cloud/account.ts', { '../i18n/errorCodes': errors, './config': { GOOGLE_CLIENT_ID: 'CLIENT' } });
 const drive = load('src/cloud/drive.ts', { '../i18n/errorCodes': errors, '../backup': { MAX_ZIP_BYTES: 100 }, './account': account });
 const reset = (...next) => { responses = next; calls = []; };
-const grant = (scope = `openid email ${DRIVE}`) => (options) => options.callback({ access_token: 'TOKEN', expires_in: 3600, scope });
-const me = { sub: '1', email: 'me@example.com' };
+const grant = (scope = DRIVE) => (options) => options.callback({ access_token: 'TOKEN', expires_in: 3600, scope });
+const me = { id: '1', email: 'me@example.com' };
+const about = (user) => json({ user: { permissionId: user.id, emailAddress: user.email } });
 
-// ── 登入 ──
-tokenReply = grant('openid email'); reset();
+// ── 連結 ──
+tokenReply = grant(''); reset();
 await assert.rejects(account.connect(), /cloudScopeMissing/);
-assert.equal(calls.length, 0, '沒有授權硬碟時不登記帳號');
+assert.equal(calls.length, 0, '沒有授權硬碟時不繼續');
 tokenReply = (options) => options.error_callback({ type: 'popup_closed' });
 await assert.rejects(account.connect(), /cloudCancelled/);
 tokenReply = (options) => options.error_callback({ type: 'popup_failed_to_open' });
 await assert.rejects(account.connect(), /cloudPopupBlocked/);
 
-tokenReply = grant(); reset(json(me), json({}, 400));
+tokenReply = grant(); reset(json({}, 403));
 await assert.rejects(account.connect(), /cloudLoginFailed/);
-assert.equal(account.readAccount(), null, '登記失敗不算登入');
+assert.equal(account.readAccount(), null, '失敗不算連結');
 assert.equal(account.accessToken(), null);
 
-reset(json({ ...me, name: '姓名', picture: 'x' }), json({ idToken: 'ID' }));
+reset(about(me));
 assert.equal((await account.connect()).email, me.email);
-assert.deepEqual(tokenOptions.scope.split(' ').sort(), ['email', DRIVE, 'openid'].sort(), '不要求姓名與頭像');
+assert.equal(tokenOptions.scope, DRIVE, '只要求 drive.file');
 assert.equal(tokenOptions.include_granted_scopes, false);
-assert.match(calls[1].url, /^https:\/\/identitytoolkit\.googleapis\.com\/v1\/accounts:signInWithIdp\?key=KEY$/);
-assert.deepEqual(JSON.parse(saved.get('promptary_cloud_account')), me, '裝置只記得帳號');
-assert.equal([...saved.values()].some((value) => /TOKEN|ID"/.test(value)), false, '通行證不寫入儲存空間');
+assert.deepEqual(calls.map((c) => new URL(c.url).origin), ['https://www.googleapis.com'], '帳號不送到其他地方');
+assert.deepEqual(JSON.parse(saved.get('promptary_cloud_account')), me, '帳號只記在裝置');
+assert.equal([...saved.values()].some((value) => value.includes('TOKEN')), false, '通行證不寫入儲存空間');
 reset(); await account.connect(); assert.equal(calls.length, 0, '通行證有效時不重新登入');
 
-account.dropToken(); reset(json({ sub: '2', email: 'other@example.com' }));
+account.dropToken(); reset(about({ id: '2', email: 'other@example.com' }));
 await assert.rejects(account.connect(), /cloudWrongAccount/);
-assert.equal(calls.length, 1, '選錯帳號時不登記');
 assert.equal(account.accessToken(), null);
 assert.equal(tokenOptions.login_hint, me.email);
-reset(json(me)); await account.connect(); assert.equal(calls.length, 1, '同一個帳號不重複登記');
+reset(about(me)); assert.equal((await account.connect()).id, me.id);
 
 // ── 雲端硬碟 ──
 const target = 'https://www.googleapis.com/upload/drive/v3/files?upload_id=1';
@@ -88,11 +88,11 @@ assert.equal(drive.needsConfirm({ ...file, modifiedTime: 'later' }, 5), true, '�
 
 reset(json({}, 401)); await assert.rejects(drive.findBackup(), /cloudExpired/);
 assert.equal(account.accessToken(), null, '過期的通行證要丟掉');
-account.signOut(); assert.equal(account.readAccount(), null);
+account.disconnect(); assert.equal(account.readAccount(), null);
 
 // ── 部署的 CSP 要放行用到的 Google 網址 ──
 const csp = readFileSync('public/_headers', 'utf8');
-for (const [directive, source] of [['script-src', 'https://accounts.google.com/gsi/client'], ['connect-src', 'https://identitytoolkit.googleapis.com'], ['connect-src', 'https://www.googleapis.com']]) {
+for (const [directive, source] of [['script-src', 'https://accounts.google.com/gsi/client'], ['connect-src', 'https://www.googleapis.com']]) {
   assert.ok(csp.match(new RegExp(`${directive} ([^;]*)`))[1].split(' ').includes(source), `${directive} ${source}`);
 }
-console.log('PASS: cloud sign-in requests only account and drive.file access, backups stay in one Drive file, and overwrites are confirmed');
+console.log('PASS: cloud backup requests only drive.file access and records no account remotely, backups stay in one Drive file, and overwrites are confirmed');

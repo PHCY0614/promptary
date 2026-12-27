@@ -10,7 +10,7 @@ I kept finding great prompts online without having a convenient place to save an
 
 🔗 [Try Promptary online](https://promptary.phcy0614.workers.dev/)
 
-No sign-in is required. Collections and images are stored locally in your browser. The interface supports Traditional Chinese and English. After signing in with Google, you can manually back up to your own Google Drive. Automatic cross-device syncing is not currently available.
+No sign-in is required. Collections and images are stored locally in your browser. The interface supports Traditional Chinese and English. You can connect Google Drive to make manual backups to your own Drive. Automatic cross-device syncing is not currently available.
 
 ## Current Version
 
@@ -76,7 +76,7 @@ When the same collection ID exists both locally and in the backup, Promptary com
 
 This is not a field-by-field merge. Custom platform lists, however, are merged and deduplicated.
 
-**Manage → Cloud backup** lets you sign in with Google, save the same ZIP to your own Google Drive, and restore it on another device. Promptary records only your Google account, never receives your collections, and can access only the Drive files it created. See the [setup guide (Traditional Chinese)](./docs/CLOUD_BACKUP.zh-TW.md).
+**Manage → Cloud backup** lets you connect Google Drive, save the same ZIP to your own Google Drive, and restore it on another device. Promptary does not collect your account or collections, and can access only the Drive files it created. See the [setup guide (Traditional Chinese)](./docs/CLOUD_BACKUP.zh-TW.md).
 
 The current ZIP import limit is **100 MiB**, with a maximum declared uncompressed size of **200 MiB**. Legacy JSON backups cannot be restored directly through the current import interface.
 

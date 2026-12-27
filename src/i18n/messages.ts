@@ -183,8 +183,8 @@ export type Messages = {
   cloudBackup: string;
   cloudHelp: string;
   cloudPrivacy: string;
-  cloudSignIn: string;
-  cloudSignOut: string;
+  cloudConnect: string;
+  cloudDisconnect: string;
   cloudBackupNow: string;
   cloudRestore: string;
   cloudFileInfo: (time: string, collections: number) => string;
@@ -248,7 +248,7 @@ const zhTW: Messages = {
   ],
   aboutReminderTitle: "使用前的小提醒",
   aboutReminder: [
-    "Promptary 以本機儲存，不登入也能用。登入 Google 後可以手動備份到自己的雲端硬碟，但不會自動同步。",
+    "Promptary 以本機儲存，不需要帳號。連結 Google 雲端硬碟後可以手動備份到自己的硬碟，但不會自動同步。",
     "你的收藏只會存在目前使用的瀏覽器和裝置裡。換裝置、換瀏覽器或清除瀏覽器資料時，收藏不會自動跟著過去，也可能被清除，因此建議定期備份。",
     "另外，不建議使用無痕或私密瀏覽模式，關閉視窗後資料可能會一起掰掰。",
   ],
@@ -441,10 +441,10 @@ const zhTW: Messages = {
   processing: "處理中……",
   importComplete: (added, updated, kept) => `匯入完成：新增 ${added}　更新 ${updated}　保留 ${kept}`,
   cloudBackup: "雲端備份",
-  cloudHelp: "備份存在你自己的 Google 雲端硬碟，只有按下按鈕才會上傳。Promptary 只會記錄你的 Google 帳號，看不到收藏內容。",
+  cloudHelp: "備份存在你自己的 Google 雲端硬碟，只有按下按鈕才會上傳。Promptary 不會收集你的帳號或收藏內容。",
   cloudPrivacy: "隱私權說明",
-  cloudSignIn: "用 Google 帳號登入",
-  cloudSignOut: "登出",
+  cloudConnect: "連結 Google 雲端硬碟",
+  cloudDisconnect: "中斷連結",
   cloudBackupNow: "備份到雲端硬碟",
   cloudRestore: "從雲端硬碟還原",
   cloudFileInfo: (time, collections) => `雲端備份：${time}，共 ${collections} 筆收藏`,
@@ -512,11 +512,11 @@ const zhTW: Messages = {
     backupImageManifestMismatch: "備份圖片與 manifest 記錄不一致，原有收藏未變更。",
     platformSaveFailed: "無法儲存平台選單，請確認瀏覽器允許儲存後重試。已填內容仍保留。",
     platformNameRequired: "請輸入平台名稱。",
-    cloudCancelled: "已取消 Google 登入。",
+    cloudCancelled: "已取消 Google 授權。",
     cloudPopupBlocked: "瀏覽器擋下了 Google 視窗，請允許彈出視窗後重試。",
-    cloudLoginFailed: "Google 登入失敗，請稍後重試。",
+    cloudLoginFailed: "Google 授權失敗，請稍後重試。",
     cloudScopeMissing: "需要勾選 Google 雲端硬碟權限才能備份，請再試一次。",
-    cloudWrongAccount: "選到了不同的 Google 帳號。請選擇目前登入的帳號，或先登出。",
+    cloudWrongAccount: "選到了不同的 Google 帳號。請選擇目前連結的帳號，或先中斷連結。",
     cloudExpired: "Google 授權已過期，請再按一次。",
     cloudOffline: "連不上 Google，請檢查網路或阻擋廣告的擴充功能，再重新開啟這個視窗。",
     cloudQuota: "你的 Google 雲端硬碟空間不足。",
@@ -552,7 +552,7 @@ const en: Messages = {
   ],
   aboutReminderTitle: "A few notes before you start",
   aboutReminder: [
-    "Promptary stores everything locally and works without an account. If you sign in with Google, you can manually back up to your own Drive; nothing syncs automatically.",
+    "Promptary stores everything locally and works without an account. If you connect Google Drive, you can manually back up to it; nothing syncs automatically.",
     "Your collection only exists in the browser and device you are using. Switching devices or browsers, or clearing your browser data, may leave your collection behind or remove it, so regular backups are recommended.",
     "Incognito or private browsing is also not recommended. Your data may disappear when you close the window.",
   ],
@@ -746,10 +746,10 @@ const en: Messages = {
   processing: "Working…",
   importComplete: (added, updated, kept) => `Imported: ${added} added · ${updated} updated · ${kept} kept`,
   cloudBackup: "Cloud backup",
-  cloudHelp: "Backups are saved to your own Google Drive, only when you press the button. Promptary records your Google account and never sees your collections.",
+  cloudHelp: "Backups are saved to your own Google Drive, only when you press the button. Promptary does not collect your account or your collections.",
   cloudPrivacy: "Privacy",
-  cloudSignIn: "Sign in with Google",
-  cloudSignOut: "Sign out",
+  cloudConnect: "Connect Google Drive",
+  cloudDisconnect: "Disconnect",
   cloudBackupNow: "Back up to Drive",
   cloudRestore: "Restore from Drive",
   cloudFileInfo: (time, collections) => `Drive backup: ${time}, collections: ${collections}`,
@@ -817,11 +817,11 @@ const en: Messages = {
     backupImageManifestMismatch: "Backup image doesn’t match the manifest. Existing collections are unchanged.",
     platformSaveFailed: "Couldn’t save the platform menu. Allow storage and retry. Other fields are kept.",
     platformNameRequired: "Enter a platform name.",
-    cloudCancelled: "Google sign-in was cancelled.",
+    cloudCancelled: "Google authorization was cancelled.",
     cloudPopupBlocked: "Your browser blocked the Google window. Allow pop-ups and retry.",
-    cloudLoginFailed: "Google sign-in failed. Try again later.",
+    cloudLoginFailed: "Google authorization failed. Try again later.",
     cloudScopeMissing: "Backups need the Google Drive permission. Retry and tick its checkbox.",
-    cloudWrongAccount: "That’s a different Google account. Choose the signed-in account, or sign out first.",
+    cloudWrongAccount: "That’s a different Google account. Choose the connected account, or disconnect first.",
     cloudExpired: "Google access expired. Press the button again.",
     cloudOffline: "Couldn’t reach Google. Check your connection or ad blocker, then reopen this window.",
     cloudQuota: "Your Google Drive is out of space.",

@@ -20,8 +20,8 @@
   <h2>資料存在哪裡</h2>
   <ul>
     <li><b>收藏、圖片與筆記</b>：存在你的瀏覽器。只有你按下備份時，才會另外存一份到你自己的 Google 雲端硬碟。開發者看不到。</li>
-    <li><b>Google 帳號</b>：登入後，Firebase Authentication 會記錄你的信箱、Google 帳號識別碼，以及建立與登入時間，開發者看得到。Promptary 不要求姓名與頭像，也沒有存放其他使用者資料的資料庫。</li>
-    <li>不登入也能使用全部本機功能。</li>
+    <li><b>Google 帳號</b>：連結雲端硬碟後，信箱和帳號識別碼只記在你的瀏覽器，用來顯示目前連結的帳號。Promptary 沒有會員系統或使用者資料庫，開發者不會收到這些資料。</li>
+    <li>不連結 Google 也能使用全部本機功能。</li>
   </ul>
 
   <h2>Google 雲端硬碟</h2>
@@ -29,7 +29,7 @@
     <li>只在你按下備份或還原時使用，而且只能存取 Promptary 自己建立的檔案，看不到硬碟裡的其他內容。</li>
     <li>檔案在瀏覽器和你的硬碟之間直接傳送，不經過開發者。備份沒有另外加密，拿到檔案的人就能看到內容。</li>
     <li>授權憑證約一小時後失效，只放在記憶體，不會保存。</li>
-    <li>從 Google 取得的資料只用於登入、備份與還原，不會出售、分享、用於廣告或訓練 AI 模型，並遵守 <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API 服務使用者資料政策</a>（含「限制使用」規定）。</li>
+    <li>從 Google 取得的資料只用於備份與還原，不會出售、分享、用於廣告或訓練 AI 模型，並遵守 <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API 服務使用者資料政策</a>（含「限制使用」規定）。</li>
   </ul>
 
   <h2>其他服務</h2>
@@ -40,8 +40,9 @@
     <li>本機資料：「管理 → 清除」。</li>
     <li>雲端備份：到 Google 雲端硬碟刪除 promptary-backup.zip。</li>
     <li>取消授權：<a href="https://myaccount.google.com/connections">Google 帳號的第三方連結</a>。</li>
-    <li>帳號紀錄：透過 <a href="https://www.threads.com/@jadezzjh">Threads</a> 私訊開發者刪除，其他問題也可以在這裡聯絡。</li>
+    <li>裝置上記住的帳號：在「雲端備份」按「中斷連結」。</li>
   </ul>
+  <p>有問題可以到 <a href="https://www.threads.com/@jadezzjh">Threads</a> 私訊開發者。</p>
 
   <hr>
   <div id="en" lang="en">
@@ -51,8 +52,8 @@
   <h2>Where your data lives</h2>
   <ul>
     <li><b>Collections, images, and notes</b> stay in your browser. A copy goes to your own Google Drive only when you press the backup button. The developer cannot see them.</li>
-    <li><b>Google account</b>: when you sign in, Firebase Authentication records your email address, Google account identifier, and creation and sign-in times, which the developer can see. Promptary does not request your name or picture, and has no database of other user data.</li>
-    <li>All local features work without signing in.</li>
+    <li><b>Google account</b>: when you connect Drive, your email address and account identifier are remembered only in your browser, to show which account is connected. Promptary has no membership system or user database, and the developer does not receive this data.</li>
+    <li>All local features work without connecting Google.</li>
   </ul>
 
   <h2>Google Drive</h2>
@@ -60,7 +61,7 @@
     <li>Used only when you press backup or restore. Promptary can access only the files it created, not the rest of your Drive.</li>
     <li>Files travel directly between your browser and your Drive, not through the developer. Backups have no extra encryption, so anyone who obtains the file can read it.</li>
     <li>The access token expires after about an hour, is kept in memory only, and is never saved.</li>
-    <li>Google data is used only for sign-in, backup, and restore. It is not sold, shared, used for advertising, or used to train AI models. Promptary follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</li>
+    <li>Google data is used only for backup and restore. It is not sold, shared, used for advertising, or used to train AI models. Promptary follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</li>
   </ul>
 
   <h2>Other services</h2>
@@ -71,8 +72,9 @@
     <li>Local data: Manage → Clear.</li>
     <li>Drive backup: delete promptary-backup.zip in Google Drive.</li>
     <li>Access: remove Promptary from your <a href="https://myaccount.google.com/connections">Google account connections</a>.</li>
-    <li>Account record: message the developer on <a href="https://www.threads.com/@jadezzjh">Threads</a>, also the contact for any other question.</li>
+    <li>Account remembered on this device: press Disconnect in Cloud backup.</li>
   </ul>
+  <p>Questions? Message the developer on <a href="https://www.threads.com/@jadezzjh">Threads</a>.</p>
   </div>
 </main>
 </body>

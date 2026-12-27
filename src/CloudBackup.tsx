@@ -1,7 +1,7 @@
 import { useEffect, useState, type RefObject } from "react";
 import type { Store } from "./store";
 import { mergeBackup, parseBackup, type BackupBundle } from "./backup";
-import { connect, loadGoogle, readAccount, signOut, type CloudAccount } from "./cloud/account";
+import { connect, loadGoogle, readAccount, disconnect, type CloudAccount } from "./cloud/account";
 import { downloadBackup, findBackup, needsConfirm, rememberVersion, uploadBackup, type CloudBackupFile } from "./cloud/drive";
 import { ErrorCode, translateError, useLocale } from "./i18n";
 
@@ -16,7 +16,7 @@ export default function CloudBackup({ store, lock, onClose }: { store: Store; lo
   const [pending, setPending] = useState<{ file: CloudBackupFile; bundle: BackupBundle } | null>(null);
   const preview = pending ? mergeBackup(store.collections, pending.bundle.collections) : null;
 
-  // Google 視窗必須在點擊當下打開，所以登入程式要先載入好。
+  // Google 視窗必須在點擊當下打開，所以授權程式要先載入好。
   useEffect(() => {
     let active = true;
     loadGoogle().then(
@@ -34,7 +34,7 @@ export default function CloudBackup({ store, lock, onClose }: { store: Store; lo
     finally { lock.current = false; setBusy(false); }
   }
 
-  const login = () => run(async () => { setAccount(await connect()); return ""; });
+  const link = () => run(async () => { setAccount(await connect()); return ""; });
 
   const backup = (confirmed: boolean) => run(async () => {
     setPending(null);
@@ -82,14 +82,14 @@ export default function CloudBackup({ store, lock, onClose }: { store: Store; lo
       ? <>
         <p className="mb-4 flex flex-wrap items-center gap-x-3 text-xs">
           <span className="min-w-0 break-all">{account.email}</span>
-          <button type="button" disabled={busy} onClick={() => { signOut(); setAccount(null); setPending(null); setOverwrite(null); setMessage(""); }} className="py-1 text-text-muted underline disabled:opacity-50">{t.cloudSignOut}</button>
+          <button type="button" disabled={busy} onClick={() => { disconnect(); setAccount(null); setPending(null); setOverwrite(null); setMessage(""); }} className="py-1 text-text-muted underline disabled:opacity-50">{t.cloudDisconnect}</button>
         </p>
         {!overwrite && !pending && <div className="flex flex-wrap gap-3">
           <button type="button" disabled={busy || !ready || store.collections.length === 0} onClick={() => void backup(false)} className={primary}>{t.cloudBackupNow}</button>
           <button type="button" disabled={busy || !ready} onClick={() => void restore()} className={secondary}>{t.cloudRestore}</button>
         </div>}
       </>
-      : <button type="button" disabled={busy || !ready} onClick={() => void login()} className={primary}>{t.cloudSignIn}</button>}
+      : <button type="button" disabled={busy || !ready} onClick={() => void link()} className={primary}>{t.cloudConnect}</button>}
 
     {overwrite && <div role="alert">
       <p className="text-xs leading-relaxed">{describe(overwrite)}</p>

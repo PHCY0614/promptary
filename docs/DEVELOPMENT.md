@@ -14,7 +14,7 @@ Promptary is a local-first tool for collecting AI image generation prompts and t
 
 The current version includes collection search, reusable tag suggestions, tag and status filtering, favourites, naming for collections and experiments, ratings, cover image selection, categorised prompt reading, side-by-side mobile comparison, Traditional Chinese and English interfaces, dark and light themes, ZIP backups, and local storage information. It also includes starter collections, a first-visit introduction and About dialog, and classification inheritance for custom experiment prompts.
 
-Collections and images are stored in the browser under the current site origin. Optional Google sign-in enables manual backups to the user’s own Google Drive; see [CLOUD_BACKUP.zh-TW.md](./CLOUD_BACKUP.zh-TW.md). There is no cloud database or automatic cross-device synchronisation. Supabase has been discussed and evaluated but has not been implemented. Moving data between devices relies on ZIP backups, either as files or through Google Drive.
+Collections and images are stored in the browser under the current site origin. Users can optionally connect Google Drive for manual backups; see [CLOUD_BACKUP.zh-TW.md](./CLOUD_BACKUP.zh-TW.md). There is no account system, cloud database, or automatic cross-device synchronisation. Supabase has been discussed and evaluated but has not been implemented. Moving data between devices relies on ZIP backups, either as files or through Google Drive.
 
 ## Implementation Details
 
@@ -123,7 +123,7 @@ The following log is organised by Git commit date. Related changes from the same
 
 ### 2026-12-27 | Google Drive Backup
 
-Added optional Google sign-in and manual backup and restore through the user's own Google Drive, reusing the ZIP format and newer-wins merge. Firebase Authentication records the account only; no database is used and the `profile` scope is not requested. The Google script loads only when the cloud backup dialog opens. The CSP allows the required Google endpoints, and the referrer policy changed from `no-referrer` to `strict-origin-when-cross-origin` so Google can check the site origin. Real-account testing is still pending.
+Added manual backup and restore through the user's own Google Drive, reusing the ZIP format and newer-wins merge. There is no backend or account record, and `drive.file` is the only scope requested. The Google script loads only when the cloud backup dialog opens. The CSP allows the required Google endpoints, and the referrer policy changed from `no-referrer` to `strict-origin-when-cross-origin` so Google can check the site origin. Real-account testing is still pending.
 
 ### 2026-10-14 | Light Theme and Semantic Colour Tokens
 
