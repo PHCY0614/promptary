@@ -211,6 +211,8 @@ export type Messages = {
   aboutSteps: string[];
   aboutReminderTitle: string;
   aboutReminder: string[];
+  aboutCloudTitle: string;
+  aboutCloud: string[];
   aboutWhyTitle: string;
   aboutWhy: string[];
   aboutMeTitle: string;
@@ -248,9 +250,16 @@ const zhTW: Messages = {
   ],
   aboutReminderTitle: "使用前的小提醒",
   aboutReminder: [
-    "Promptary 以本機儲存，不需要帳號。連結 Google 雲端硬碟後可以手動備份到自己的硬碟，但不會自動同步。",
+    "Promptary 以本機儲存，不需要帳號，也不會自動同步。",
     "你的收藏只會存在目前使用的瀏覽器和裝置裡。換裝置、換瀏覽器或清除瀏覽器資料時，收藏不會自動跟著過去，也可能被清除，因此建議定期備份。",
     "另外，不建議使用無痕或私密瀏覽模式，關閉視窗後資料可能會一起掰掰。",
+  ],
+  aboutCloudTitle: "雲端備份與隱私",
+  aboutCloud: [
+    "雲端備份是選用功能，不連結 Google 也可以正常使用 Promptary。",
+    "備份會從你的瀏覽器直接存到你自己的 Google 雲端硬碟，不會經過我這邊。我看不到你的收藏，也不會知道你用哪個帳號 (๑•̀ㅂ•́)و✧",
+    "Promptary 只能存取自己建立的備份檔，看不到你硬碟裡的其他東西。只有按下按鈕才會備份或還原，不會在背景偷偷上傳。",
+    "備份檔沒有加密，分享雲端硬碟檔案時記得留意。不想用了，可以按「中斷連結」，再到雲端硬碟刪除 promptary-backup.zip。",
   ],
   aboutWhyTitle: "為什麼做這個？",
   aboutWhy: [
@@ -552,9 +561,16 @@ const en: Messages = {
   ],
   aboutReminderTitle: "A few notes before you start",
   aboutReminder: [
-    "Promptary stores everything locally and works without an account. If you connect Google Drive, you can manually back up to it; nothing syncs automatically.",
+    "Promptary stores everything locally. It needs no account, and nothing syncs automatically.",
     "Your collection only exists in the browser and device you are using. Switching devices or browsers, or clearing your browser data, may leave your collection behind or remove it, so regular backups are recommended.",
     "Incognito or private browsing is also not recommended. Your data may disappear when you close the window.",
+  ],
+  aboutCloudTitle: "Cloud backup and privacy",
+  aboutCloud: [
+    "Cloud backup is optional. Promptary works fine without connecting Google.",
+    "Backups go straight from your browser to your own Google Drive, never through me. I can’t see your collections or which account you use (๑•̀ㅂ•́)و✧",
+    "Promptary can only access the backup file it created, not anything else in your Drive. It backs up or restores only when you press the button, never in the background.",
+    "The backup file isn’t encrypted, so be careful when sharing files from your Drive. To stop using it, press “Disconnect”, then delete promptary-backup.zip from your Drive.",
   ],
   aboutWhyTitle: "Why did I make this?",
   aboutWhy: [

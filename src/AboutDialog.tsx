@@ -108,6 +108,15 @@ export default function AboutDialog({ open, mode = "full", onClose }: Props) {
             </div>
           </section>
 
+          <section>
+            <h3 className="mb-2 text-sm font-bold text-text">{t.aboutCloudTitle}</h3>
+            <div className="space-y-3">
+              {t.aboutCloud.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          </section>
+
           {mode === "full" && <section>
             <h3 className="mb-2 text-sm font-bold text-text">{t.aboutWhyTitle}</h3>
             <div className="space-y-3">
