@@ -7,6 +7,8 @@ import ImportBackup from "./ImportBackup";
 import StoredImage from "./StoredImage";
 import { LanguageSwitcher, brandSubtitleClass, useLocale } from "./i18n";
 import ThemeSwitcher from "./theme/ThemeSwitcher";
+import { cloudEnabled } from "./cloud/config";
+import { hasSeenCloudHint, markCloudHintSeen } from "./cloud/hint";
 import { hasSeenThemeHint, markThemeHintSeen } from "./theme/theme";
 import { collectionHasAnyTag, normalizeTag, summarizeTags, uniqueTags } from "./tags";
 
@@ -44,7 +46,9 @@ export default function Gallery({ store, scrollPos, onOpen, onAdd }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
-  const [themeHintOpen, setThemeHintOpen] = useState(() => !hasSeenThemeHint());
+  // 一次只顯示一個新功能氣泡；較新的雲端備份優先，淺色模式留到下次開啟。
+  const [cloudHintOpen, setCloudHintOpen] = useState(() => cloudEnabled && !hasSeenCloudHint());
+  const [themeHintOpen, setThemeHintOpen] = useState(() => !cloudHintOpen && !hasSeenThemeHint());
   const controlsRef = useRef<HTMLDivElement>(null);
   const [controlsWrapped, setControlsWrapped] = useState(false);
   const [aboutMode, setAboutMode] = useState<AboutMode>("full");
@@ -171,7 +175,7 @@ export default function Gallery({ store, scrollPos, onOpen, onAdd }: Props) {
           </div>
 
           {/* 氣泡浮在切換鈕下方不佔版面，手機上先預留一行高度，才不會蓋住下面的分類標籤。 */}
-          <div ref={controlsRef} className={`min-w-0 flex flex-wrap items-center justify-end gap-1 lg:gap-2 lg:justify-self-end ${themeHintOpen && !aboutOpen && !controlsWrapped ? "pb-9 sm:pb-0" : ""}`}>
+          <div ref={controlsRef} className={`min-w-0 flex flex-wrap items-center justify-end gap-1 lg:gap-2 lg:justify-self-end ${(cloudHintOpen || themeHintOpen) && !aboutOpen && !controlsWrapped ? "pb-9 sm:pb-0" : ""}`}>
             <div className="flex shrink-0 items-center">
               <button
                 ref={aboutButton}
@@ -196,7 +200,12 @@ export default function Gallery({ store, scrollPos, onOpen, onAdd }: Props) {
               />
             </div>
             <span aria-hidden="true" className="h-3.5 w-px shrink-0 self-center border-l border-border" />
-            <ImportBackup store={store} buttonClassName="px-2 lg:px-2.5" />
+            <ImportBackup
+              store={store}
+              buttonClassName="px-2 lg:px-2.5"
+              hint={cloudHintOpen && !aboutOpen ? t.cloudBackupHint : undefined}
+              onHintDismiss={() => { markCloudHintSeen(); setCloudHintOpen(false); }}
+            />
             {/* 排序與管理使用相同的箭頭、按鈕及等寬下拉選單。 */}
             <div ref={sortMenuRef} className="relative z-40 shrink-0" onKeyDown={(e) => { if (e.key === "Escape") { setSortMenuOpen(false); (e.currentTarget.querySelector("button") as HTMLButtonElement | null)?.focus(); } }}>
               <button type="button" aria-haspopup="true" aria-expanded={sortMenuOpen} onClick={() => setSortMenuOpen((current) => !current)} className="whitespace-nowrap bg-surface px-2 py-1.5 text-xs text-text-muted border border-border rounded-lg lg:px-2.5">

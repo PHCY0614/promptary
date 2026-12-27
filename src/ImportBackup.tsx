@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import CloudBackup from "./CloudBackup";
+import HintBubble from "./HintBubble";
 import { cloudEnabled } from "./cloud/config";
 import type { Store } from "./store";
 import { MAX_ZIP_BYTES, mergeBackup, parseBackup, type BackupBundle } from "./backup";
@@ -12,9 +13,13 @@ type Dialog = "import" | "cloud" | "clear" | "storage" | null;
 export default function ImportBackup({
   store,
   buttonClassName = "px-2.5",
+  hint,
+  onHintDismiss,
 }: {
   store: Store;
   buttonClassName?: string;
+  hint?: string;
+  onHintDismiss?: () => void;
 }) {
   const { locale, t } = useLocale();
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -127,9 +132,10 @@ export default function ImportBackup({
     <div ref={menuRef} className="relative z-40 shrink-0" onKeyDown={(event) => {
       if (event.key === "Escape") { setMenuOpen(false); manageButton.current?.focus(); }
     }}>
-      <button ref={manageButton} type="button" aria-haspopup="true" aria-expanded={menuOpen} onClick={() => setMenuOpen((current) => !current)} className={`whitespace-nowrap bg-surface ${buttonClassName} py-1.5 text-xs text-text-muted border border-border rounded-lg`}>
+      <button ref={manageButton} type="button" aria-haspopup="true" aria-expanded={menuOpen} onClick={() => { if (hint) onHintDismiss?.(); setMenuOpen((current) => !current); }} className={`whitespace-nowrap bg-surface ${buttonClassName} py-1.5 text-xs border rounded-lg ${hint ? "border-accent text-accent-text" : "border-border text-text-muted"}`}>
         {t.manage}{" "}<span aria-hidden="true" className={`inline-block text-xs transition-transform duration-150 motion-reduce:transition-none ${menuOpen ? "rotate-180" : ""}`}>▾</span>
       </button>
+      {hint && <HintBubble text={hint} onDismiss={onHintDismiss} />}
       {menuOpen && <div className="absolute right-0 top-full mt-1 min-w-full rounded-lg border border-border bg-surface p-1 shadow-xl">
         <button type="button" onClick={() => { setMenuOpen(false); void store.exportData(); }} className="w-full whitespace-nowrap text-left px-1.5 py-2 text-xs text-text hover:bg-border rounded">{t.exportAction}</button>
         <button type="button" onClick={() => openDialog("import")} className="w-full whitespace-nowrap text-left px-1.5 py-2 text-xs text-text hover:bg-border rounded">{t.importAction}</button>

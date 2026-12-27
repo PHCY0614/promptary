@@ -1,5 +1,6 @@
 // 切換目前文件與本機主題偏好；不更動收藏資料，搭配 theme.ts 與 i18n。
 import { useEffect, useState } from "react";
+import HintBubble from "../HintBubble";
 import { useLocale } from "../i18n";
 import { applyDocumentTheme, DEFAULT_THEME, isTheme, writeStoredTheme, type Theme } from "./theme";
 
@@ -51,13 +52,7 @@ export default function ThemeSwitcher({ buttonClassName = "px-2.5", hint, onHint
         </> : <path d="M20.9 13.3A9 9 0 0 1 10.7 3.1a9 9 0 1 0 10.2 10.2Z" />}
       </svg>
     </button>
-    {hint && (
-      <div role="status" className="absolute right-0 top-full z-40 mt-2 flex items-center gap-1 whitespace-nowrap rounded-lg bg-accent py-1.5 pl-3 pr-1 text-xs font-medium text-on-accent shadow-xl">
-        <span aria-hidden="true" className="absolute -top-1 right-4 h-2 w-2 rotate-45 bg-accent" />
-        {hint}
-        <button type="button" aria-label={t.close} onClick={onHintDismiss} className="px-1.5 leading-none opacity-70 hover:opacity-100">×</button>
-      </div>
-    )}
+    {hint && <HintBubble text={hint} onDismiss={onHintDismiss} />}
     </div>
   );
 }

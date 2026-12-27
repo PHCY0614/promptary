@@ -90,6 +90,12 @@ reset(json({}, 401)); await assert.rejects(drive.findBackup(), /cloudExpired/);
 assert.equal(account.accessToken(), null, '過期的通行證要丟掉');
 account.disconnect(); assert.equal(account.readAccount(), null);
 
+// ── 上線提示只顯示一次 ──
+const hint = load('src/cloud/hint.ts');
+assert.equal(hint.hasSeenCloudHint(), false);
+hint.markCloudHintSeen();
+assert.equal(hint.hasSeenCloudHint(), true);
+
 // ── 部署的 CSP 要放行用到的 Google 網址 ──
 const csp = readFileSync('public/_headers', 'utf8');
 for (const [directive, source] of [['script-src', 'https://accounts.google.com/gsi/client'], ['connect-src', 'https://www.googleapis.com']]) {
